@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti-Impulso • Protótipo V4 🇧🇷</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #13213d;
+      --card: #111c33;
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+      --line: #2b3f66;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --blue: #38bdf8;
+      --red: #ef4444;
+      --pink: #f472b6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 10%, #1b2f5b 0%, transparent 35%),
+        radial-gradient(circle at 85% 0%, #2e1a47 0%, transparent 30%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .phone {
+      width: 420px;
+      max-width: 100%;
+      min-height: 810px;
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      box-shadow: 0 28px 90px rgba(0,0,0,.45);
+      background: linear-gradient(180deg, #0f1b34 0%, #0c1529 100%);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(15, 23, 42, .95);
+    }
+    h1 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .sub { margin-top: 5px; color: var(--muted); font-size: .82rem; }
+
+    main { padding: 14px; overflow: auto; }
+    .screen { display: none; gap: 12px; }
+    .screen.active { display: grid; }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: linear-gradient(180deg, #122040, #101b34);
+    }
+
+    .title { font-weight: 700; display: flex; gap: 8px; align-items: center; }
+    .small { margin-top: 4px; font-size: .82rem; color: #b8c5ff; }
+    .row { display: grid; gap: 6px; margin-top: 8px; }
+
+    label { font-size: .78rem; color: #c7d2fe; }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #365082;
+      background: #0d152b;
+      color: var(--text);
+      font-size: .92rem;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      color: #052312;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+    }
+    .ghost { background: transparent; color: #dbeafe; border: 1px solid #3b5482; }
+    .danger { background: linear-gradient(90deg, #ef4444, #dc2626); color: #fee2e2; }
+    .warn { background: linear-gradient(90deg, #f59e0b, #d97706); color: #1f1300; }
+
+    .kpis { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 10px; }
+    .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; background: rgba(6,11,22,.5); }
+    .kpi strong { display: block; font-size: .95rem; }
+    .kpi span { font-size: .7rem; color: #c7d2fe; }
+
+    .progress {
+      margin-top: 8px;
+      border: 1px solid #385079;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1b2a4a;
+    }
+    .bar {
+      height: 100%;
+      width: 32%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width .25s ease;
+    }
+
+    .badge {
+      margin-top: 8px;
+      display: inline-flex;
+      border: 1px solid #4f6d9f;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: .74rem;
+      color: #bae6fd;
+    }
+
+    .result, .alert { display: none; margin-top: 8px; border-radius: 10px; padding: 9px; font-size: .84rem; }
+    .result { background: rgba(56,189,248,.14); border: 1px solid rgba(56,189,248,.35); }
+    .alert { background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.35); color: #fecaca; }
+
+    .list { display: grid; gap: 8px; margin-top: 8px; }
+    .item { border: 1px solid var(--line); border-radius: 10px; padding: 9px; font-size: .84rem; background: rgba(5,10,21,.55); }
+    .pill {
+      display: inline-block;
+      margin-bottom: 5px;
+      border: 1px solid #4d6797;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: .72rem;
+      color: #bfdbfe;
+    }
+
+    nav {
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px;
+      background: rgba(15,23,42,.97);
+    }
+
+    nav button {
+      background: transparent;
+      border: 1px solid #35507f;
+      color: #c7d2fe;
+      font-size: .74rem;
+      padding: 8px 4px;
+      border-radius: 10px;
+    }
+    nav button.active {
+      border-color: #5ea3f4;
+      background: rgba(56,189,248,.13);
+      color: #e0f2fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header>
+      <h1>🇧🇷 Anti-Impulso V4</h1>
+      <div class="sub">Seu bolso, sua paz e sua liberdade de escolha.</div>
+    </header>
+
+    <main>
+      <section id="screen-casa" class="screen active">
+        <div class="card">
+          <div class="title">🗽 Meta de Liberdade</div>
+          <p class="small">Quanto você está no controle nessa semana?</p>
+          <div class="progress"><div id="freedomBar" class="bar"></div></div>
+          <div class="kpis">
+            <div class="kpi"><strong id="savedKpi">R$ 0</strong><span>grana poupada</span></div>
+            <div class="kpi"><strong id="avoidedKpi">0</strong><span>impulsos evitados</span></div>
+            <div class="kpi"><strong id="controlKpi">6.0/10</strong><span>mente no controle</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title">🚦 Termômetro do Impulso</div>
+          <p class="small">Leitura do risco do dia (emoção + horário).</p>
+          <span id="riskBadge" class="badge">Risco de compra: médio</span>
+        </div>
+
+        <div class="card">
+          <div class="title">⏸️ Pausa Anti-Impulso (1 min)</div>
+          <div class="row">
+            <label>O que bateu vontade de comprar?</label>
+            <input id="item" placeholder="Ex.: Air fryer nova" />
+          </div>
+          <div class="row">
+            <label>Quanto custa?</label>
+            <input id="value" type="number" min="1" placeholder="Ex.: 420" />
+          </div>
+          <div class="row">
+            <label>Como você tá se sentindo?</label>
+            <select id="emotion">
+              <option value="">Selecione</option>
+              <option>Ansioso(a)</option>
+              <option>Entediado(a)</option>
+              <option>Cansado(a)</option>
+              <option>Eufórico(a)</option>
+              <option>Carente</option>
+            </select>
+          </div>
+          <button id="pauseBtn">✅ Evitei, segurei a onda</button>
+          <button id="boughtBtn" class="danger" style="margin-top:8px;">😓 Comprei no impulso</button>
+          <div id="pauseAlert" class="alert"></div>
+          <div id="pauseResult" class="result"></div>
+        </div>
+      </section>
+
+      <section id="screen-historico" class="screen">
+        <div class="card">
+          <div class="title">📒 Diário do Bolso</div>
+          <p class="small">Seu histórico real, sem julgamento.</p>
+          <div id="historyList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="screen-gatilhos" class="screen">
+        <div class="card">
+          <div class="title">🧠 Radar de Gatilhos</div>
+          <p class="small">Padrões de comportamento que mais te puxam pro impulso.</p>
+          <div id="triggerInsights" class="list"></div>
+          <button class="warn" id="nightShieldBtn" style="margin-top:8px;">🌙 Ativar Escudo Noturno (21h–7h)</button>
+        </div>
+
+        <div class="card">
+          <div class="title">🗓️ Resumo da Semana</div>
+          <p id="weeklySummary" class="small"></p>
+        </div>
+      </section>
+
+      <section id="screen-progresso" class="screen">
+        <div class="card">
+          <div class="title">📊 Painel de Evolução</div>
+          <p class="small">Funil: ativação → uso da pausa → impulso evitado.</p>
+          <div class="kpis">
+            <div class="kpi"><strong id="fActivation">0</strong><span>ativou</span></div>
+            <div class="kpi"><strong id="fUsage">0</strong><span>usou pausa</span></div>
+            <div class="kpi"><strong id="fAvoided">0</strong><span>evitou impulso</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title">🫶 Plano Pós-Recaída</div>
+          <div class="list">
+            <div class="item">1) Respira: recaída não apaga seus avanços.</div>
+            <div class="item">2) Trava rápida: cortar gatilho mais forte de hoje.</div>
+            <div class="item">3) Micro-vitória em 24h: evitar 1 impulso pequeno.</div>
+          </div>
+          <button id="resetBtn" class="ghost" style="margin-top:8px;">♻️ Resetar dados de teste</button>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="tab active" data-target="casa">🏠 Casa</button>
+      <button class="tab" data-target="historico">📒 Histórico</button>
+      <button class="tab" data-target="gatilhos">🧠 Gatilhos</button>
+      <button class="tab" data-target="progresso">📊 Progresso</button>
+    </nav>
+  </div>
+
+  <script>
+    const KEY = 'anti_impulso_v4_state';
+    const initialState = {
+      activation: 1,
+      pauseUsage: 0,
+      avoidedCount: 0,
+      boughtCount: 0,
+      savedValue: 0,
+      controlScore: 6,
+      risk: 'médio',
+      shieldNight: false,
+      history: []
+    };
+
+    const state = loadState();
+
+    const tabs = document.querySelectorAll('.tab');
+    const screens = {
+      casa: document.getElementById('screen-casa'),
+      historico: document.getElementById('screen-historico'),
+      gatilhos: document.getElementById('screen-gatilhos'),
+      progresso: document.getElementById('screen-progresso')
+    };
+
+    tabs.forEach((btn) => btn.addEventListener('click', () => {
+      tabs.forEach((b) => b.classList.remove('active'));
+      Object.values(screens).forEach((s) => s.classList.remove('active'));
+      btn.classList.add('active');
+      screens[btn.dataset.target].classList.add('active');
+    }));
+
+    document.getElementById('pauseBtn').addEventListener('click', () => handleImpulse('avoided'));
+    document.getElementById('boughtBtn').addEventListener('click', () => handleImpulse('bought'));
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      localStorage.removeItem(KEY);
+      location.reload();
+    });
+
+    document.getElementById('nightShieldBtn').addEventListener('click', () => {
+      state.shieldNight = !state.shieldNight;
+      saveState();
+      render();
+    });
+
+    render();
+
+    function handleImpulse(type) {
+      const item = document.getElementById('item').value.trim();
+      const value = Number(document.getElementById('value').value);
+      const emotion = document.getElementById('emotion').value;
+      const alert = document.getElementById('pauseAlert');
+      const result = document.getElementById('pauseResult');
+
+      if (!item || !value || !emotion) {
+        alert.style.display = 'block';
+        alert.textContent = 'Preenche item, valor e emoção pra registrar certinho.';
+        result.style.display = 'none';
+        return;
+      }
+
+      alert.style.display = 'none';
+      const wait = value >= 500 ? '24h' : value >= 150 ? '1h' : '10min';
+      state.pauseUsage += 1;
+
+      if (type === 'avoided') {
+        state.avoidedCount += 1;
+        state.savedValue += value;
+        state.controlScore = Math.min(10, +(state.controlScore + 0.25).toFixed(1));
+        result.innerHTML = `Mandou bem! Você segurou <b>${item}</b> (${formatBRL(value)}). Recomendação: espera <b>${wait}</b> antes de qualquer compra.`;
+      } else {
+        state.boughtCount += 1;
+        state.controlScore = Math.max(0, +(state.controlScore - 0.35).toFixed(1));
+        result.innerHTML = `Sem culpa: recaída registrada. Hoje o foco é recuperação leve com 1 micro-vitória nas próximas 24h.`;
+      }
+
+      result.style.display = 'block';
+
+      state.history.unshift({
+        when: new Date().toLocaleString('pt-BR'),
+        type,
+        item,
+        value,
+        emotion,
+        wait
+      });
+      state.history = state.history.slice(0, 30);
+
+      state.risk = computeRisk(emotion, state.shieldNight);
+      saveState();
+      render();
+    }
+
+    function computeRisk(emotion, shieldNight) {
+      const h = new Date().getHours();
+      const night = h >= 21 || h <= 6;
+      if ((night && !shieldNight) || emotion === 'Ansioso(a)' || emotion === 'Carente') return 'alto';
+      if (emotion === 'Cansado(a)' || emotion === 'Entediado(a)') return 'médio';
+      return 'baixo';
+    }
+
+    function render() {
+      document.getElementById('savedKpi').textContent = formatBRL(state.savedValue);
+      document.getElementById('avoidedKpi').textContent = String(state.avoidedCount);
+      document.getElementById('controlKpi').textContent = `${state.controlScore.toFixed(1)}/10`;
+
+      const progress = Math.max(6, Math.min(100, 20 + state.avoidedCount * 6 - state.boughtCount * 3));
+      document.getElementById('freedomBar').style.width = `${progress}%`;
+
+      const badge = document.getElementById('riskBadge');
+      badge.textContent = `Risco de compra: ${state.risk}`;
+      badge.style.borderColor = state.risk === 'alto' ? '#7f1d1d' : state.risk === 'médio' ? '#7c4a03' : '#14532d';
+      badge.style.color = state.risk === 'alto' ? '#fecaca' : state.risk === 'médio' ? '#fde68a' : '#bbf7d0';
+
+      const shieldBtn = document.getElementById('nightShieldBtn');
+      shieldBtn.textContent = state.shieldNight ? '🌙 Escudo Noturno ligado' : '🌙 Ativar Escudo Noturno (21h–7h)';
+
+      renderHistory();
+      renderTriggers();
+      renderFunnel();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      if (!state.history.length) {
+        el.innerHTML = '<div class="item">Ainda sem registros. Bora começar pela aba 🏠 Casa.</div>';
+        return;
+      }
+
+      el.innerHTML = state.history.map((h) => {
+        const status = h.type === 'avoided' ? '✅ Evitado' : '😓 Comprou';
+        return `<div class="item"><span class="pill">${status} • ${h.when}</span><br/>${h.item} • ${formatBRL(h.value)} • Emoção: ${h.emotion} • Pausa sugerida: ${h.wait}</div>`;
+      }).join('');
+    }
+
+    function renderTriggers() {
+      const anxious = state.history.filter((h) => ['Ansioso(a)','Carente'].includes(h.emotion)).length;
+      const nightCount = state.history.filter((h) => {
+        const hour = Number((h.when.split(' ')[1] || '00:00:00').split(':')[0]);
+        return hour >= 21 || hour <= 6;
+      }).length;
+      const foodPattern = state.history.filter((h) => /ifood|lanche|pizza|delivery/i.test(h.item)).length;
+
+      document.getElementById('triggerInsights').innerHTML = `
+        <div class="item">🔎 Emoções mais críticas: <b>${anxious}</b> registros em ansiedade/carência.</div>
+        <div class="item">🕘 Janela de risco noturna: <b>${nightCount}</b> eventos entre 21h e 6h.</div>
+        <div class="item">🍔 Padrão de categoria: <b>${foodPattern > 0 ? 'alimentação/delivery' : 'diversificado'}</b>.</div>
+      `;
+
+      document.getElementById('weeklySummary').textContent =
+        `Nesta semana você usou a pausa ${state.pauseUsage}x, evitou ${state.avoidedCount} impulsos e poupou ${formatBRL(state.savedValue)}. Próxima melhoria: reduzir gatilhos noturnos e repetir uma micro-vitória por dia.`;
+    }
+
+    function renderFunnel() {
+      document.getElementById('fActivation').textContent = String(state.activation);
+      document.getElementById('fUsage').textContent = String(state.pauseUsage);
+      document.getElementById('fAvoided').textContent = String(state.avoidedCount);
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function saveState() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        return raw ? { ...initialState, ...JSON.parse(raw) } : { ...initialState };
+      } catch {
+        return { ...initialState };
+      }
+    }
+  </script>
+</body>
+</html>
